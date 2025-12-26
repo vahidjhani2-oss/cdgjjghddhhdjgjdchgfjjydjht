@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رزرو نوبت لیزر</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+    font-family:'Vazirmatn',sans-serif;
+    background:#eef2f7;
+    direction:rtl;
+    margin:0;
+}
+.container{
+    max-width:420px;
+    margin:30px auto;
+    background:#fff;
+    border-radius:16px;
+    padding:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,.1);
+}
+h2{text-align:center;margin-bottom:20px}
+input,select,button{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border-radius:10px;
+    border:1px solid #ccc;
+    font-size:15px;
+}
+button{
+    background:#2e7d32;
+    color:#fff;
+    border:none;
+    font-size:16px;
+}
+button.red{background:#c0392b}
+.hidden{display:none}
+.card{
+    background:#f1f5f9;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:15px;
+}
+small{color:#555}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- صفحه 1 -->
+<div id="page1">
+<h2>رزرو نوبت لیزر</h2>
+<input id="name" placeholder="نام و نام خانوادگی">
+<input id="mobile" placeholder="شماره موبایل">
+<input id="date" type="date">
+<input id="time" type="time">
+<button onclick="goPage2()">ادامه</button>
+</div>
+
+<!-- صفحه 2 -->
+<div id="page2" class="hidden">
+<h2>انتخاب ناحیه</h2>
+<select id="area">
+<option value="150000">زیر بغل - 150,000</option>
+<option value="300000">دست کامل - 300,000</option>
+<option value="500000">کل بدن - 500,000</option>
+</select>
+<button onclick="goPage3()">تأیید</button>
+</div>
+
+<!-- صفحه 3 -->
+<div id="page3" class="hidden">
+<h2>تأیید نهایی</h2>
+<div class="card" id="summary"></div>
+<button onclick="goPage4()">تأیید نوبت</button>
+<button class="red" onclick="reset()">لغو</button>
+</div>
+
+<!-- صفحه 4 -->
+<div id="page4" class="hidden">
+<h2>پرداخت بیعانه</h2>
+<div class="card">
+دوست عزیز 🌸<br>
+لطفاً جهت نهایی شدن نوبت، <b>نصف مبلغ</b> را واریز نمایید.
+<hr>
+مبلغ بیعانه:
+<b id="half"></b> تومان
+<hr>
+شماره کارت:<br>
+<b>6037152565259856</b><br>
+به نام: خانم مرضیه نظری
+</div>
+
+<input type="file" accept="image/*">
+<button onclick="sendWhatsApp()">ارسال فیش در واتساپ</button>
+<button class="red" onclick="reset()">بازگشت</button>
+</div>
+
+</div>
+
+<script>
+let data={};
+
+function goPage2(){
+    data.name=document.getElementById('name').value;
+    data.mobile=document.getElementById('mobile').value;
+    data.date=document.getElementById('date').value;
+    data.time=document.getElementById('time').value;
+
+    if(!data.name || !data.mobile){
+        alert('نام و موبایل را وارد کنید');
+        return;
+    }
+    page(2);
+}
+
+function goPage3(){
+    let sel=document.getElementById('area');
+    data.areaText=sel.options[sel.selectedIndex].text;
+    data.total=parseInt(sel.value);
+
+    document.getElementById('summary').innerHTML=
+    `نام: ${data.name}<br>
+     موبایل: ${data.mobile}<br>
+     تاریخ: ${data.date}<br>
+     ساعت: ${data.time}<br>
+     ناحیه: ${data.areaText}<br>
+     مبلغ: ${data.total.toLocaleString()} تومان`;
+
+    page(3);
+}
+
+function goPage4(){
+    document.getElementById('half').innerText=(data.total/2).toLocaleString();
+    page(4);
+}
+
+function sendWhatsApp(){
+    let text=
+`رزرو نوبت لیزر
+نام: ${data.name}
+موبایل: ${data.mobile}
+تاریخ: ${data.date}
+ساعت: ${data.time}
+ناحیه: ${data.areaText}
+مبلغ کل: ${data.total.toLocaleString()}
+بیعانه: ${(data.total/2).toLocaleString()}`;
+
+    window.open(
+`https://wa.me/989189973609?text=${encodeURIComponent(text)}`,
+'_blank'
+);
+}
+
+function page(n){
+    ['page1','page2','page3','page4'].forEach(p=>document.getElementById(p).classList.add('hidden'));
+    document.getElementById('page'+n).classList.remove('hidden');
+}
+
+function reset(){
+    location.reload();
+}
+</script>
+
+</body>
+</html>
